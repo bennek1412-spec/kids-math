@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เครื่องมือสอนเลขหลักล้าน</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            touch-action: manipulation;
+        }
+
+        /* ส่วนแสดงผลหลักล้านถึงหน่วย */
+        .counter-container {
+            display: flex;
+            gap: 12px;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            flex-wrap: nowrap; /* ให้เรียงแถวเดียว */
+            overflow-x: auto; /* ถ้าจอกรอบให้เลื่อนซ้ายขวาได้ */
+            max-width: 95vw;
+        }
+
+        .digit-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* ปรับขนาดตัวเลขให้ใหญ่ขึ้นมาก */
+        .digit-display {
+            font-size: 110px; /* ขยายใหญ่จาก 80px */
+            font-weight: 800;
+            color: #333;
+            background: #f0f0f0;
+            width: 100px;
+            height: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            user-select: none;
+            border-bottom: 6px solid rgba(0,0,0,0.1);
+        }
+
+        /* ปรับขนาดปุ่มให้ใหญ่ขึ้น */
+        .btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            border: none;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s, filter 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.9);
+            filter: brightness(0.8);
+        }
+
+        .btn-up { background-color: #2ecc71; }
+        .btn-down { background-color: #e74c3c; }
+
+        .label {
+            font-size: 20px;
+            font-weight: bold;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        /* สีสันแยกตามหลัก */
+        .col-0 .digit-display { color: #8e44ad; border-bottom-color: #8e44ad; } /* ล้าน */
+        .col-1 .digit-display { color: #2980b9; border-bottom-color: #2980b9; } /* แสน */
+        .col-2 .digit-display { color: #27ae60; border-bottom-color: #27ae60; } /* หมื่น */
+        .col-3 .digit-display { color: #f39c12; border-bottom-color: #f39c12; } /* พัน */
+        .col-4 .digit-display { color: #d35400; border-bottom-color: #d35400; } /* ร้อย */
+        .col-5 .digit-display { color: #c0392b; border-bottom-color: #c0392b; } /* สิบ */
+        .col-6 .digit-display { color: #2c3e50; border-bottom-color: #2c3e50; } /* หน่วย */
+
+        /* ปรับแต่งสำหรับหน้าจอ iPhone (แนวตั้ง) */
+        @media (max-width: 768px) {
+            .counter-container {
+                gap: 5px;
+                padding: 15px;
+            }
+            .digit-display {
+                font-size: 60px;
+                width: 55px;
+                height: 100px;
+                border-radius: 12px;
+            }
+            .btn {
+                width: 55px;
+                height: 55px;
+                font-size: 28px;
+                border-radius: 15px;
+            }
+            .label {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h2 style="color: #444; margin-bottom: 20px;">ฝึกนับเลขหลักล้าน</h2>
+
+<div class="counter-container">
+    <script>
+        const labels = ['ล้าน', 'แสน', 'หมื่น', 'พัน', 'ร้อย', 'สิบ', 'หน่วย'];
+        let digits = [0, 0, 0, 0, 0, 0, 0];
+
+        for (let i = 0; i < 7; i++) {
+            document.write(`
+                <div class="digit-column col-${i}">
+                    <button class="btn btn-up" onclick="changeDigit(${i}, 1)">+</button>
+                    <div id="digit-${i}" class="digit-display">0</div>
+                    <button class="btn btn-down" onclick="changeDigit(${i}, -1)">-</button>
+                    <div class="label">${labels[i]}</div>
+                </div>
+            `);
+        }
+
+        function changeDigit(index, delta) {
+            digits[index] += delta;
+            if (digits[index] > 9) digits[index] = 0;
+            if (digits[index] < 0) digits[index] = 9;
+            
+            document.getElementById(`digit-${index}`).innerText = digits[index];
+            
+            // สั่นเบาๆ เมื่อกด (Taptic Engine)
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate(15);
+            }
+        }
+    </script>
+</div>
+
+<button onclick="location.reload()" style="margin-top: 40px; padding: 10px 20px; border-radius: 10px; border: none; background: #95a5a6; color: white; font-weight: bold;">ล้างค่าทั้งหมด</button>
+
+</body>
+</html>
